@@ -16,6 +16,30 @@ const offerLabel = (offer: { storeId: string; price: number }) =>
     ? `¥${offer.price.toLocaleString()} ≈ ${money(offerUSD(offer))}`
     : money(offer.price);
 
+/** Deterministic demo price-history sparkline (60 days), seeded by product id. */
+function Sparkline({ seed, current }: { seed: string; current: number }) {
+  let h = 0;
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+  const points = Array.from({ length: 24 }, (_, i) => {
+    h = (h * 1103515245 + 12345) % 2147483648;
+    const drift = 1 + (23 - i) * 0.004;
+    return current * drift * (0.94 + (h % 1000) / 1000 * 0.12);
+  });
+  points[points.length - 1] = current;
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const range = max - min || 1;
+  const d = points
+    .map((v, i) => `${i === 0 ? "M" : "L"}${(i / (points.length - 1)) * 100},${26 - ((v - min) / range) * 22}`)
+    .join(" ");
+  const down = points[points.length - 1] <= points[0];
+  return (
+    <svg viewBox="0 0 100 30" className="h-8 w-full" preserveAspectRatio="none" aria-hidden>
+      <path d={d} fill="none" stroke={down ? "#059669" : "#dc2626"} strokeWidth="2" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([
@@ -27,6 +51,8 @@ export default function Home() {
   const [taxRate, setTaxRate] = useState(8.75);
   const [lang, setLang] = useState<Lang>("en");
   const [copied, setCopied] = useState(false);
+  const [category, setCategory] = useState<string | null>(null);
+  const [sort, setSort] = useState<"featured" | "price" | "discount">("featured");
   const t = translations[lang];
 
   useEffect(() => {
@@ -57,12 +83,26 @@ export default function Home() {
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
-  const visible = products.filter((p) => {
-    const text = productText[p.id];
-    const localized = text ? Object.values(text).map((v) => `${v.name} ${v.category}`).join(" ") : "";
-    const haystack = `${p.name} ${p.brand} ${p.category} ${p.description} ${localized}`;
-    return haystack.toLowerCase().includes(query.trim().toLowerCase());
-  });
+  const categories = [...new Set(products.map((p) => p.category))];
+  const discountOf = (p: (typeof products)[number]) => {
+    const prices = p.offers.map(offerUSD);
+    return 1 - Math.min(...prices) / Math.max(...prices);
+  };
+  const visible = products
+    .filter((p) => !category || p.category === category)
+    .filter((p) => {
+      const text = productText[p.id];
+      const localized = text ? Object.values(text).map((v) => `${v.name} ${v.category}`).join(" ") : "";
+      const haystack = `${p.name} ${p.brand} ${p.category} ${p.description} ${localized}`;
+      return haystack.toLowerCase().includes(query.trim().toLowerCase());
+    })
+    .sort((a, b) =>
+      sort === "price"
+        ? Math.min(...a.offers.map(offerUSD)) - Math.min(...b.offers.map(offerUSD))
+        : sort === "discount"
+          ? discountOf(b) - discountOf(a)
+          : 0,
+    );
   const result = useMemo(() => optimizeBasket(cart, products, stores, taxRate / 100), [cart, taxRate]);
   const inCart = (id: string) => cart.find((i) => i.productId === id)?.quantity ?? 0;
 
@@ -114,6 +154,34 @@ export default function Home() {
             />
           </div>
 
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setCategory(null)}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${category === null ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-300"}`}
+            >
+              {t.allCategories}
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCategory(category === c ? null : c)}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${category === c ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-300"}`}
+              >
+                {productText[products.find((p) => p.category === c)!.id]?.[lang].category ?? c}
+              </button>
+            ))}
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as typeof sort)}
+              aria-label={t.sortFeatured}
+              className="ml-auto rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 outline-none"
+            >
+              <option value="featured">{t.sortFeatured}</option>
+              <option value="price">{t.sortPriceLow}</option>
+              <option value="discount">{t.sortDiscount}</option>
+            </select>
+          </div>
+
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {visible.map((product) => {
               const best = Math.min(...product.offers.map((o) => offerUSD(o)));
@@ -123,10 +191,21 @@ export default function Home() {
                 <article key={product.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-3">
                     <div className="text-4xl" aria-hidden>{product.emoji}</div>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{text?.category ?? product.category}</span>
+                    <div className="flex gap-1.5">
+                      {discountOf(product) >= 0.05 && (
+                        <span className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white">
+                          -{Math.round(discountOf(product) * 100)}%
+                        </span>
+                      )}
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{text?.category ?? product.category}</span>
+                    </div>
                   </div>
                   <h3 className="mt-3 font-semibold">{text?.name ?? product.name}</h3>
                   <p className="mt-1 text-sm text-slate-500">{text?.description ?? product.description}</p>
+                  <div className="mt-3">
+                    <Sparkline seed={product.id} current={best} />
+                    <p className="text-[11px] text-slate-400">{t.priceHistory}</p>
+                  </div>
                   <ul className="mt-4 space-y-1.5 text-sm">
                     {[...product.offers].sort((a, b) => offerUSD(a) - offerUSD(b)).map((offer) => (
                       <li key={offer.storeId} className="flex justify-between">
