@@ -25,7 +25,12 @@ export default function Home() {
     const savedLang = localStorage.getItem("smartbuy-lang") as Lang | null;
     if (savedLang && languages.some((l) => l.code === savedLang)) setLang(savedLang);
     else {
-      const browserLang = navigator.language.toLowerCase().split("-")[0] as Lang;
+      const nav = navigator.language.toLowerCase();
+      const browserLang = (
+        nav.startsWith("zh-tw") || nav.startsWith("zh-hk") || nav.startsWith("zh-mo")
+          ? "zh-TW"
+          : nav.split("-")[0]
+      ) as Lang;
       setLang(languages.some((l) => l.code === browserLang) ? browserLang : "en");
     }
     const saved = localStorage.getItem("smartbuy-cart");
@@ -41,6 +46,7 @@ export default function Home() {
   useEffect(() => {
     localStorage.setItem("smartbuy-lang", lang);
     document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
   const visible = products.filter((p) => {
