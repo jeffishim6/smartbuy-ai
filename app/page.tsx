@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { products, stores } from "@/lib/catalog";
 import { optimizeBasket } from "@/lib/optimizer";
 import type { CartItem } from "@/lib/types";
-import { productText, translations, type Lang } from "@/lib/i18n";
+import { languages, productText, translations, type Lang } from "@/lib/i18n";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 const storeName = (id: string) => stores.find((s) => s.id === id)?.name ?? id;
@@ -22,9 +22,12 @@ export default function Home() {
   const t = translations[lang];
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("smartbuy-lang");
-    if (savedLang === "zh" || savedLang === "en") setLang(savedLang);
-    else if (!navigator.language.toLowerCase().startsWith("zh")) setLang("en");
+    const savedLang = localStorage.getItem("smartbuy-lang") as Lang | null;
+    if (savedLang && languages.some((l) => l.code === savedLang)) setLang(savedLang);
+    else {
+      const browserLang = navigator.language.toLowerCase().split("-")[0] as Lang;
+      setLang(languages.some((l) => l.code === browserLang) ? browserLang : "en");
+    }
     const saved = localStorage.getItem("smartbuy-cart");
     if (saved) {
       try { setCart(JSON.parse(saved)); } catch { /* keep default cart */ }
@@ -37,12 +40,13 @@ export default function Home() {
 
   useEffect(() => {
     localStorage.setItem("smartbuy-lang", lang);
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
   }, [lang]);
 
   const visible = products.filter((p) => {
     const text = productText[p.id];
-    const haystack = `${p.name} ${p.brand} ${p.category} ${p.description} ${text?.zh.name ?? ""} ${text?.zh.category ?? ""} ${text?.en.name ?? ""} ${text?.en.category ?? ""}`;
+    const localized = text ? Object.values(text).map((v) => `${v.name} ${v.category}`).join(" ") : "";
+    const haystack = `${p.name} ${p.brand} ${p.category} ${p.description} ${localized}`;
     return haystack.toLowerCase().includes(query.trim().toLowerCase());
   });
   const result = useMemo(() => optimizeBasket(cart, products, stores, taxRate / 100), [cart, taxRate]);
@@ -62,12 +66,16 @@ export default function Home() {
       <header className="rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-lg sm:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold tracking-widest text-emerald-300">SMARTBUY AI · MVP 0.1</p>
-          <div className="flex overflow-hidden rounded-full border border-slate-600 text-sm font-semibold" role="group" aria-label="Language / 语言">
-            <button onClick={() => setLang("zh")} aria-pressed={lang === "zh"}
-              className={`px-4 py-1.5 ${lang === "zh" ? "bg-emerald-500 text-white" : "text-slate-300 hover:bg-slate-800"}`}>中文</button>
-            <button onClick={() => setLang("en")} aria-pressed={lang === "en"}
-              className={`px-4 py-1.5 ${lang === "en" ? "bg-emerald-500 text-white" : "text-slate-300 hover:bg-slate-800"}`}>EN</button>
-          </div>
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value as Lang)}
+            aria-label="Language"
+            className="rounded-full border border-slate-600 bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white outline-none hover:bg-slate-800"
+          >
+            {languages.map((l) => (
+              <option key={l.code} value={l.code}>{l.label}</option>
+            ))}
+          </select>
         </div>
         <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{t.headline}</h1>
         <p className="mt-3 max-w-2xl text-slate-300">{t.subheadline}</p>

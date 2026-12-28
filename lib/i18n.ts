@@ -1,16 +1,52 @@
-export type Lang = "zh" | "en";
+export type Lang = "zh" | "en" | "es" | "ja" | "ko" | "fr" | "de";
 
-export const translations = {
+export const languages: { code: Lang; label: string }[] = [
+  { code: "zh", label: "中文" },
+  { code: "en", label: "English" },
+  { code: "es", label: "Español" },
+  { code: "ja", label: "日本語" },
+  { code: "ko", label: "한국어" },
+  { code: "fr", label: "Français" },
+  { code: "de", label: "Deutsch" },
+];
+
+export const translations: Record<Lang, {
+  headline: string;
+  subheadline: string;
+  demoBadge: string;
+  products: string;
+  searchPlaceholder: string;
+  lowestPrice: string;
+  addToList: string;
+  selected: (value: string | number) => string;
+  decrease: string;
+  increase: string;
+  noResults: string;
+  bestCombo: string;
+  budget: string;
+  taxRate: string;
+  emptyCart: string;
+  lowestTotal: string;
+  items: string;
+  shipping: string;
+  tax: string;
+  singleStore: (value: string | number) => string;
+  comboSaves: (value: string | number) => string;
+  singleStoreBest: string;
+  withinBudget: (value: string | number) => string;
+  overBudget: (value: string | number) => string;
+  freeShipping: string;
+  algorithmNote: (value: string | number) => string;
+}> = {
   zh: {
     headline: "找到最聪明的购物方式。",
-    subheadline:
-      "不只比较单件价格。SmartBuy AI 把整张购物清单、运费门槛和税费一起计算，找出真正最低的总成本购买组合。",
+    subheadline: "不只比较单件价格。SmartBuy AI 把整张购物清单、运费门槛和税费一起计算，找出真正最低的总成本购买组合。",
     demoBadge: "当前为演示数据，价格不是实时报价",
     products: "商品",
     searchPlaceholder: "搜索商品，例如 laptop、耳机、键盘",
     lowestPrice: "最低标价",
     addToList: "加入购物清单",
-    selected: (qty: number) => `已选 ${qty} 件`,
+    selected: (value) => `已选 ${value} 件`,
     decrease: "减少数量",
     increase: "增加数量",
     noResults: "没有找到匹配的演示商品，换个关键词试试。",
@@ -22,25 +58,23 @@ export const translations = {
     items: "商品",
     shipping: "运费",
     tax: "税",
-    singleStore: (amount: string) => `全部在一家店最少 ${amount}`,
-    comboSaves: (amount: string) => `，组合购买省 ${amount}`,
+    singleStore: (value) => `全部在一家店最少 ${value}`,
+    comboSaves: (value) => `，组合购买省 ${value}`,
     singleStoreBest: "，这次一家店买最划算",
-    withinBudget: (amount: string) => `在预算内，还剩 ${amount}`,
-    overBudget: (amount: string) => `超出预算 ${amount}`,
+    withinBudget: (value) => `在预算内，还剩 ${value}`,
+    overBudget: (value) => `超出预算 ${value}`,
     freeShipping: "免费（达到免运费门槛）",
-    algorithmNote: (count: number) =>
-      `算法检查了 ${count} 种商店组合。真实版本会通过官方或授权 API 接入 Best Buy、eBay 等平台，并显示价格更新时间。`,
+    algorithmNote: (value) => `算法检查了 ${value} 种商店组合。真实版本会通过官方或授权 API 接入 Best Buy、eBay 等平台，并显示价格更新时间。`,
   },
   en: {
     headline: "Find the smartest way to shop.",
-    subheadline:
-      "More than single-item price comparison. SmartBuy AI optimizes your whole shopping list — including shipping thresholds and tax — to find the true lowest total cost.",
+    subheadline: "More than single-item price comparison. SmartBuy AI optimizes your whole shopping list — including shipping thresholds and tax — to find the true lowest total cost.",
     demoBadge: "Demo data — prices are not live quotes",
     products: "Products",
     searchPlaceholder: "Search products, e.g. laptop, headphones, keyboard",
     lowestPrice: "Lowest listed",
     addToList: "Add to shopping list",
-    selected: (qty: number) => `${qty} selected`,
+    selected: (value) => `${value} selected`,
     decrease: "Decrease quantity",
     increase: "Increase quantity",
     noResults: "No matching demo products. Try another keyword.",
@@ -52,52 +86,228 @@ export const translations = {
     items: "Items",
     shipping: "Shipping",
     tax: "Tax",
-    singleStore: (amount: string) => `Cheapest single store: ${amount}`,
-    comboSaves: (amount: string) => ` — splitting saves ${amount}`,
+    singleStore: (value) => `Cheapest single store: ${value}`,
+    comboSaves: (value) => ` — splitting saves ${value}`,
     singleStoreBest: " — one store wins this time",
-    withinBudget: (amount: string) => `Within budget, ${amount} left`,
-    overBudget: (amount: string) => `${amount} over budget`,
+    withinBudget: (value) => `Within budget, ${value} left`,
+    overBudget: (value) => `${value} over budget`,
     freeShipping: "Free (threshold reached)",
-    algorithmNote: (count: number) =>
-      `The optimizer checked ${count} store combinations. The real version will connect to Best Buy, eBay and more through official or authorized APIs, with price update times shown.`,
+    algorithmNote: (value) => `The optimizer checked ${value} store combinations. The real version will connect to Best Buy, eBay and more through official or authorized APIs, with price update times shown.`,
   },
-} as const;
+  es: {
+    headline: "Encuentra la forma más inteligente de comprar.",
+    subheadline: "Más que comparar precios individuales. SmartBuy AI optimiza toda tu lista de compras, incluidos los umbrales de envío gratuito y los impuestos, para encontrar el costo total realmente más bajo.",
+    demoBadge: "Datos de demostración: los precios no son cotizaciones en vivo",
+    products: "Productos",
+    searchPlaceholder: "Buscar productos, p. ej. portátil, auriculares, teclado",
+    lowestPrice: "Precio más bajo",
+    addToList: "Añadir a la lista",
+    selected: (value) => `${value} seleccionado(s)`,
+    decrease: "Reducir cantidad",
+    increase: "Aumentar cantidad",
+    noResults: "No hay productos de demostración que coincidan. Prueba otra palabra.",
+    bestCombo: "Mejor combinación de compra",
+    budget: "Presupuesto (USD)",
+    taxRate: "Impuesto %",
+    emptyCart: "Añade al menos un producto a la izquierda y calcularé la combinación más barata.",
+    lowestTotal: "Costo total más bajo (con envío e impuestos)",
+    items: "Productos",
+    shipping: "Envío",
+    tax: "Impuesto",
+    singleStore: (value) => `Una sola tienda, mínimo: ${value}`,
+    comboSaves: (value) => ` — dividir ahorra ${value}`,
+    singleStoreBest: " — esta vez conviene una sola tienda",
+    withinBudget: (value) => `Dentro del presupuesto, quedan ${value}`,
+    overBudget: (value) => `${value} por encima del presupuesto`,
+    freeShipping: "Gratis (umbral alcanzado)",
+    algorithmNote: (value) => `El optimizador revisó ${value} combinaciones de tiendas. La versión real se conectará a Best Buy, eBay y más mediante API oficiales o autorizadas, mostrando la hora de actualización de precios.`,
+  },
+  ja: {
+    headline: "一番賢い買い方を見つけよう。",
+    subheadline: "単品の価格比較だけではありません。SmartBuy AI は買い物リスト全体を、送料無料の条件や税金まで含めて計算し、本当に一番安い総額の組み合わせを見つけます。",
+    demoBadge: "デモデータです。価格はリアルタイムではありません",
+    products: "商品",
+    searchPlaceholder: "商品を検索（例：ノートパソコン、イヤホン、キーボード）",
+    lowestPrice: "最安値",
+    addToList: "買い物リストに追加",
+    selected: (value) => `${value} 点選択中`,
+    decrease: "数量を減らす",
+    increase: "数量を増やす",
+    noResults: "一致するデモ商品がありません。別のキーワードをお試しください。",
+    bestCombo: "最適な購入組み合わせ",
+    budget: "予算（USD）",
+    taxRate: "税率 %",
+    emptyCart: "左側から商品を1つ以上追加すると、一番安い組み合わせを計算します。",
+    lowestTotal: "最低総額（送料・税込）",
+    items: "商品",
+    shipping: "送料",
+    tax: "税",
+    singleStore: (value) => `1店舗のみの最安：${value}`,
+    comboSaves: (value) => `、分けて買うと ${value} お得`,
+    singleStoreBest: "、今回は1店舗がお得",
+    withinBudget: (value) => `予算内、あと ${value}`,
+    overBudget: (value) => `予算を ${value} 超過`,
+    freeShipping: "無料（送料無料条件を達成）",
+    algorithmNote: (value) => `アルゴリズムは ${value} 通りの店舗組み合わせを調べました。実際のバージョンでは公式・認可APIで Best Buy、eBay などと連携し、価格の更新時刻を表示します。`,
+  },
+  ko: {
+    headline: "가장 똑똑한 쇼핑 방법을 찾으세요.",
+    subheadline: "단품 가격 비교만이 아닙니다. SmartBuy AI는 무료배송 기준과 세금까지 포함해 쇼핑 목록 전체를 계산해 진짜 최저 총비용 조합을 찾습니다.",
+    demoBadge: "데모 데이터입니다. 실시간 가격이 아닙니다",
+    products: "상품",
+    searchPlaceholder: "상품 검색, 예: 노트북, 헤드폰, 키보드",
+    lowestPrice: "최저가",
+    addToList: "쇼핑 목록에 추가",
+    selected: (value) => `${value}개 선택됨`,
+    decrease: "수량 줄이기",
+    increase: "수량 늘리기",
+    noResults: "일치하는 데모 상품이 없습니다. 다른 키워드를 시도하세요.",
+    bestCombo: "최적 구매 조합",
+    budget: "예산 (USD)",
+    taxRate: "세율 %",
+    emptyCart: "왼쪽에서 상품을 하나 이상 추가하면 가장 저렴한 조합을 계산해 드립니다.",
+    lowestTotal: "최저 총비용 (배송비·세금 포함)",
+    items: "상품",
+    shipping: "배송비",
+    tax: "세금",
+    singleStore: (value) => `한 매장에서 모두 사면 최소 ${value}`,
+    comboSaves: (value) => ` — 나눠 사면 ${value} 절약`,
+    singleStoreBest: " — 이번에는 한 매장이 유리합니다",
+    withinBudget: (value) => `예산 이내, ${value} 남음`,
+    overBudget: (value) => `예산 ${value} 초과`,
+    freeShipping: "무료 (무료배송 기준 달성)",
+    algorithmNote: (value) => `알고리즘이 ${value}가지 매장 조합을 검사했습니다. 실제 버전에서는 공식·인가 API로 Best Buy, eBay 등과 연동하고 가격 업데이트 시간을 표시합니다.`,
+  },
+  fr: {
+    headline: "Trouvez la façon la plus maligne d'acheter.",
+    subheadline: "Plus qu'une simple comparaison de prix. SmartBuy AI optimise toute votre liste de courses, seuils de livraison gratuite et taxes compris, pour trouver le coût total réellement le plus bas.",
+    demoBadge: "Données de démo — prix non actualisés",
+    products: "Produits",
+    searchPlaceholder: "Rechercher, ex. ordinateur, casque, clavier",
+    lowestPrice: "Prix le plus bas",
+    addToList: "Ajouter à la liste",
+    selected: (value) => `${value} sélectionné(s)`,
+    decrease: "Diminuer la quantité",
+    increase: "Augmenter la quantité",
+    noResults: "Aucun produit de démo correspondant. Essayez un autre mot-clé.",
+    bestCombo: "Meilleure combinaison d'achat",
+    budget: "Budget (USD)",
+    taxRate: "Taxe %",
+    emptyCart: "Ajoutez au moins un produit à gauche et je calculerai la combinaison la moins chère.",
+    lowestTotal: "Coût total le plus bas (livraison et taxes incluses)",
+    items: "Articles",
+    shipping: "Livraison",
+    tax: "Taxe",
+    singleStore: (value) => `Un seul magasin, minimum : ${value}`,
+    comboSaves: (value) => ` — diviser fait économiser ${value}`,
+    singleStoreBest: " — un seul magasin gagne cette fois",
+    withinBudget: (value) => `Dans le budget, il reste ${value}`,
+    overBudget: (value) => `${value} au-dessus du budget`,
+    freeShipping: "Gratuite (seuil atteint)",
+    algorithmNote: (value) => `L'optimiseur a examiné ${value} combinaisons de magasins. La vraie version se connectera à Best Buy, eBay et d'autres via des API officielles ou autorisées, avec l'heure de mise à jour des prix.`,
+  },
+  de: {
+    headline: "Finde den klügsten Weg einzukaufen.",
+    subheadline: "Mehr als nur Einzelpreise vergleichen. SmartBuy AI optimiert deine ganze Einkaufsliste – inklusive Versandkostenfreigrenzen und Steuern – für die wirklich niedrigsten Gesamtkosten.",
+    demoBadge: "Demo-Daten – keine Live-Preise",
+    products: "Produkte",
+    searchPlaceholder: "Produkte suchen, z. B. Laptop, Kopfhörer, Tastatur",
+    lowestPrice: "Niedrigster Preis",
+    addToList: "Zur Einkaufsliste",
+    selected: (value) => `${value} ausgewählt`,
+    decrease: "Menge verringern",
+    increase: "Menge erhöhen",
+    noResults: "Keine passenden Demo-Produkte. Versuche ein anderes Stichwort.",
+    bestCombo: "Beste Kaufkombination",
+    budget: "Budget (USD)",
+    taxRate: "Steuersatz %",
+    emptyCart: "Füge links mindestens ein Produkt hinzu, dann berechne ich die günstigste Kombination.",
+    lowestTotal: "Niedrigste Gesamtkosten (inkl. Versand & Steuer)",
+    items: "Artikel",
+    shipping: "Versand",
+    tax: "Steuer",
+    singleStore: (value) => `Nur ein Geschäft, mindestens: ${value}`,
+    comboSaves: (value) => ` – Aufteilen spart ${value}`,
+    singleStoreBest: " – diesmal lohnt sich ein Geschäft",
+    withinBudget: (value) => `Im Budget, noch ${value} übrig`,
+    overBudget: (value) => `${value} über dem Budget`,
+    freeShipping: "Kostenlos (Grenze erreicht)",
+    algorithmNote: (value) => `Der Optimierer hat ${value} Geschäftskombinationen geprüft. Die echte Version verbindet sich über offizielle oder autorisierte APIs mit Best Buy, eBay und mehr und zeigt Preis-Aktualisierungszeiten.`,
+  },
+};
 
 // Localized display text for demo products, keyed by product id.
-export const productText: Record<
-  string,
-  Record<Lang, { name: string; category: string; description: string }>
-> = {
+export const productText: Record<string, Record<Lang, { name: string; category: string; description: string }>> = {
   laptop: {
     zh: { name: "14 英寸笔记本电脑 · 16GB / 512GB", category: "电脑", description: "适合学习和编程的轻薄本（演示商品）" },
     en: { name: "14-inch Laptop · 16GB / 512GB", category: "Computers", description: "A light laptop for school and coding (demo product)" },
+    es: { name: "Portátil de 14 pulgadas · 16GB / 512GB", category: "Computadoras", description: "Portátil ligero para estudiar y programar (demo)" },
+    ja: { name: "14インチノートパソコン · 16GB / 512GB", category: "パソコン", description: "勉強とプログラミングに最適な軽量ノート（デモ）" },
+    ko: { name: "14인치 노트북 · 16GB / 512GB", category: "컴퓨터", description: "공부와 코딩에 좋은 가벼운 노트북 (데모)" },
+    fr: { name: "Ordinateur portable 14 pouces · 16 Go / 512 Go", category: "Informatique", description: "Portable léger pour étudier et coder (démo)" },
+    de: { name: "14-Zoll-Laptop · 16GB / 512GB", category: "Computer", description: "Leichter Laptop für Schule und Programmieren (Demo)" },
   },
   mouse: {
     zh: { name: "无线鼠标", category: "配件", description: "静音无线鼠标（演示商品）" },
     en: { name: "Wireless Mouse", category: "Accessories", description: "Quiet wireless mouse (demo product)" },
+    es: { name: "Ratón inalámbrico", category: "Accesorios", description: "Ratón inalámbrico silencioso (demo)" },
+    ja: { name: "ワイヤレスマウス", category: "アクセサリー", description: "静音ワイヤレスマウス（デモ）" },
+    ko: { name: "무선 마우스", category: "액세서리", description: "조용한 무선 마우스 (데모)" },
+    fr: { name: "Souris sans fil", category: "Accessoires", description: "Souris sans fil silencieuse (démo)" },
+    de: { name: "Kabellose Maus", category: "Zubehör", description: "Leise kabellose Maus (Demo)" },
   },
   keyboard: {
     zh: { name: "机械键盘", category: "配件", description: "紧凑机械键盘（演示商品）" },
     en: { name: "Mechanical Keyboard", category: "Accessories", description: "Compact mechanical keyboard (demo product)" },
+    es: { name: "Teclado mecánico", category: "Accesorios", description: "Teclado mecánico compacto (demo)" },
+    ja: { name: "メカニカルキーボード", category: "アクセサリー", description: "コンパクトなメカニカルキーボード（デモ）" },
+    ko: { name: "기계식 키보드", category: "액세서리", description: "컴팩트 기계식 키보드 (데모)" },
+    fr: { name: "Clavier mécanique", category: "Accessoires", description: "Clavier mécanique compact (démo)" },
+    de: { name: "Mechanische Tastatur", category: "Zubehör", description: "Kompakte mechanische Tastatur (Demo)" },
   },
   headphones: {
     zh: { name: "主动降噪头戴耳机", category: "音频", description: "主动降噪头戴耳机（演示商品）" },
     en: { name: "Noise-Cancelling Headphones", category: "Audio", description: "Over-ear noise-cancelling headphones (demo product)" },
+    es: { name: "Auriculares con cancelación de ruido", category: "Audio", description: "Auriculares circumaurales con cancelación de ruido (demo)" },
+    ja: { name: "ノイズキャンセリングヘッドホン", category: "オーディオ", description: "オーバーイヤーのノイズキャンセリング（デモ）" },
+    ko: { name: "노이즈 캔슬링 헤드폰", category: "오디오", description: "오버이어 노이즈 캔슬링 헤드폰 (데모)" },
+    fr: { name: "Casque à réduction de bruit", category: "Audio", description: "Casque circum-aural à réduction de bruit (démo)" },
+    de: { name: "Noise-Cancelling-Kopfhörer", category: "Audio", description: "Over-Ear-Kopfhörer mit Geräuschunterdrückung (Demo)" },
   },
   monitor: {
     zh: { name: "27 英寸 2K 显示器", category: "电脑", description: "27 英寸 2K 显示器（演示商品）" },
     en: { name: "27-inch 1440p Monitor", category: "Computers", description: "27-inch QHD monitor (demo product)" },
+    es: { name: "Monitor de 27 pulgadas 1440p", category: "Computadoras", description: "Monitor QHD de 27 pulgadas (demo)" },
+    ja: { name: "27インチ 1440p モニター", category: "パソコン", description: "27インチQHDモニター（デモ）" },
+    ko: { name: "27인치 1440p 모니터", category: "컴퓨터", description: "27인치 QHD 모니터 (데모)" },
+    fr: { name: "Écran 27 pouces 1440p", category: "Informatique", description: "Écran QHD 27 pouces (démo)" },
+    de: { name: "27-Zoll-1440p-Monitor", category: "Computer", description: "27-Zoll-QHD-Monitor (Demo)" },
   },
   ssd: {
     zh: { name: "1TB 移动固态硬盘", category: "存储", description: "1TB 移动固态硬盘（演示商品）" },
     en: { name: "1TB Portable SSD", category: "Storage", description: "1TB portable solid-state drive (demo product)" },
+    es: { name: "SSD portátil de 1TB", category: "Almacenamiento", description: "Unidad SSD portátil de 1TB (demo)" },
+    ja: { name: "1TB ポータブルSSD", category: "ストレージ", description: "1TBポータブルSSD（デモ）" },
+    ko: { name: "1TB 휴대용 SSD", category: "저장장치", description: "1TB 휴대용 SSD (데모)" },
+    fr: { name: "SSD portable 1 To", category: "Stockage", description: "SSD portable 1 To (démo)" },
+    de: { name: "1TB tragbare SSD", category: "Speicher", description: "Tragbare 1TB-SSD (Demo)" },
   },
   backpack: {
     zh: { name: "电脑双肩包", category: "生活", description: "可装 15 英寸电脑的双肩包（演示商品）" },
     en: { name: "Laptop Backpack", category: "Lifestyle", description: "Backpack that fits a 15-inch laptop (demo product)" },
+    es: { name: "Mochila para portátil", category: "Estilo de vida", description: "Mochila para portátil de 15 pulgadas (demo)" },
+    ja: { name: "ノートパソコン用バックパック", category: "ライフスタイル", description: "15インチPCが入るバックパック（デモ）" },
+    ko: { name: "노트북 백팩", category: "라이프스타일", description: "15인치 노트북이 들어가는 백팩 (데모)" },
+    fr: { name: "Sac à dos pour ordinateur", category: "Style de vie", description: "Sac pour ordinateur 15 pouces (démo)" },
+    de: { name: "Laptop-Rucksack", category: "Lifestyle", description: "Rucksack für 15-Zoll-Laptop (Demo)" },
   },
   calculator: {
     zh: { name: "图形计算器", category: "学习", description: "图形计算器（演示商品）" },
     en: { name: "Graphing Calculator", category: "School", description: "Graphing calculator (demo product)" },
+    es: { name: "Calculadora gráfica", category: "Escuela", description: "Calculadora gráfica (demo)" },
+    ja: { name: "グラフ電卓", category: "学習", description: "グラフ電卓（デモ）" },
+    ko: { name: "그래프 계산기", category: "학습", description: "그래프 계산기 (데모)" },
+    fr: { name: "Calculatrice graphique", category: "École", description: "Calculatrice graphique (démo)" },
+    de: { name: "Grafikrechner", category: "Schule", description: "Grafikrechner (Demo)" },
   },
 };
