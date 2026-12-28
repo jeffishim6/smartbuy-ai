@@ -88,16 +88,20 @@ export default function Home() {
       <header className="rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-lg sm:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold tracking-widest text-emerald-300">SMARTBUY AI · MVP 0.1</p>
-          <select
-            value={lang}
-            onChange={(e) => setLang(e.target.value as Lang)}
-            aria-label="Language"
-            className="rounded-full border border-slate-600 bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white outline-none hover:bg-slate-800"
-          >
-            {languages.map((l) => (
-              <option key={l.code} value={l.code}>{l.label}</option>
-            ))}
-          </select>
+          <label className="flex items-center gap-2 rounded-full border border-slate-600 bg-slate-900 py-1.5 pl-4 pr-2 text-sm font-semibold text-white hover:bg-slate-800">
+            <span aria-hidden>🌐</span>
+            <span className="text-slate-300">{t.language}</span>
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              aria-label={t.language}
+              className="cursor-pointer bg-transparent font-semibold text-white outline-none [&>option]:text-slate-900"
+            >
+              {languages.map((l) => (
+                <option key={l.code} value={l.code}>{l.label}</option>
+              ))}
+            </select>
+          </label>
         </div>
         <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{t.headline}</h1>
         <p className="mt-3 max-w-2xl text-slate-300">{t.subheadline}</p>
