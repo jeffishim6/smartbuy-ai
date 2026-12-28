@@ -215,6 +215,9 @@ export default function Home() {
 
       <footer className="py-10 text-center text-sm text-slate-400">
         SmartBuy AI · Save more with AI · Demo MVP
+        <span className="mt-2 block text-xs">
+          As an Amazon Associate I earn from qualifying purchases.
+        </span>
       </footer>
     </main>
   );
