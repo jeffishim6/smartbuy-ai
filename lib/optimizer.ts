@@ -1,9 +1,10 @@
-import type { CartItem, Product, Store, StoreId } from "./types";
+import { toUSD, type CartItem, type Currency, type Product, type Store, type StoreId } from "./types";
 
 export interface StorePlan {
   storeId: StoreId;
   storeName: string;
-  items: { productId: string; productName: string; quantity: number; unitPrice: number; lineTotal: number }[];
+  currency: Currency;
+  items: { productId: string; productName: string; quantity: number; unitPrice: number; originalUnitPrice: number; lineTotal: number }[];
   subtotal: number;
   shipping: number;
   tax: number;
@@ -55,19 +56,23 @@ export function optimizeBasket(
       const offer = product.offers[assignment[i]];
       const store = storeById.get(offer.storeId)!;
       if (!byStore.has(store.id)) {
-        byStore.set(store.id, { storeId: store.id, storeName: store.name, items: [], subtotal: 0, shipping: 0, tax: 0, total: 0 });
+        byStore.set(store.id, { storeId: store.id, storeName: store.name, currency: store.currency, items: [], subtotal: 0, shipping: 0, tax: 0, total: 0 });
       }
       const plan = byStore.get(store.id)!;
-      const lineTotal = round2(offer.price * item.quantity);
-      plan.items.push({ productId: product.id, productName: product.name, quantity: item.quantity, unitPrice: offer.price, lineTotal });
+      const unitPriceUSD = toUSD(offer.price, store.currency);
+      const lineTotal = round2(unitPriceUSD * item.quantity);
+      plan.items.push({ productId: product.id, productName: product.name, quantity: item.quantity, unitPrice: round2(unitPriceUSD), originalUnitPrice: offer.price, lineTotal });
       plan.subtotal = round2(plan.subtotal + lineTotal);
     });
 
     let subtotal = 0, shipping = 0, tax = 0;
     for (const plan of byStore.values()) {
       const store = storeById.get(plan.storeId)!;
-      plan.shipping = store.freeShippingThreshold !== null && plan.subtotal >= store.freeShippingThreshold ? 0 : store.shippingFee;
-      plan.tax = round2(plan.subtotal * taxRate);
+      const subtotalOriginal = plan.items.reduce((sum, i) => sum + i.originalUnitPrice * i.quantity, 0);
+      const shippingOriginal = store.freeShippingThreshold !== null && subtotalOriginal >= store.freeShippingThreshold ? 0 : store.shippingFee;
+      plan.shipping = round2(toUSD(shippingOriginal, store.currency));
+      // Chinese retail prices are tax-inclusive; US sales tax applies to USD stores.
+      plan.tax = store.currency === "USD" ? round2(plan.subtotal * taxRate) : 0;
       plan.total = round2(plan.subtotal + plan.shipping + plan.tax);
       subtotal += plan.subtotal; shipping += plan.shipping; tax += plan.tax;
     }

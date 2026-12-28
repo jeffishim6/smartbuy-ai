@@ -39,6 +39,7 @@ export const translations: Record<Lang, {
   withinBudget: (value: string | number) => string;
   overBudget: (value: string | number) => string;
   freeShipping: string;
+  chinaNote: string;
   algorithmNote: (value: string | number) => string;
 }> = {
   "zh": {
@@ -67,6 +68,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `在预算内，还剩 ${value}`,
     overBudget: (value) => `超出预算 ${value}`,
     freeShipping: "免费（达到免运费门槛）",
+    chinaNote: "中国商店（京东/天猫/拼多多）价格为人民币演示价，按 1 美元 ≈ ¥7.2 换算，运费为中国国内运费，不含跨境运费和关税。",
     algorithmNote: (value) => `算法检查了 ${value} 种商店组合。真实版本会通过官方或授权 API 接入 Best Buy、eBay 等平台，并显示价格更新时间。`,
   },
   "zh-TW": {
@@ -95,6 +97,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `在預算內，還剩 ${value}`,
     overBudget: (value) => `超出預算 ${value}`,
     freeShipping: "免費（達到免運費門檻）",
+    chinaNote: "中國商店（京東/天貓/拼多多）價格為人民幣示範價，按 1 美元 ≈ ¥7.2 換算，運費為中國國內運費，不含跨境運費和關稅。",
     algorithmNote: (value) => `演算法檢查了 ${value} 種商店組合。真實版本會透過官方或授權 API 接入 Best Buy、eBay 等平台，並顯示價格更新時間。`,
   },
   "en": {
@@ -123,6 +126,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `Within budget, ${value} left`,
     overBudget: (value) => `${value} over budget`,
     freeShipping: "Free (threshold reached)",
+    chinaNote: "Chinese stores (JD.com / Tmall / Pinduoduo) show demo CNY prices converted at ¥7.2 ≈ $1, with domestic-China shipping; cross-border shipping and import taxes are not included.",
     algorithmNote: (value) => `The optimizer checked ${value} store combinations. The real version will connect to Best Buy, eBay and more through official or authorized APIs, with price update times shown.`,
   },
   "es": {
@@ -151,6 +155,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `Dentro del presupuesto, quedan ${value}`,
     overBudget: (value) => `${value} por encima del presupuesto`,
     freeShipping: "Gratis (umbral alcanzado)",
+    chinaNote: "Las tiendas chinas (JD.com / Tmall / Pinduoduo) muestran precios demo en CNY convertidos a ¥7.2 ≈ $1, con envío dentro de China; no incluye envío internacional ni impuestos de importación.",
     algorithmNote: (value) => `El optimizador revisó ${value} combinaciones de tiendas. La versión real se conectará a Best Buy, eBay y más mediante API oficiales o autorizadas, mostrando la hora de actualización de precios.`,
   },
   "pt": {
@@ -179,6 +184,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `Dentro do orçamento, restam ${value}`,
     overBudget: (value) => `${value} acima do orçamento`,
     freeShipping: "Grátis (limite atingido)",
+    chinaNote: "As lojas chinesas (JD.com / Tmall / Pinduoduo) mostram preços demo em CNY convertidos a ¥7.2 ≈ $1, com frete dentro da China; frete internacional e impostos de importação não incluídos.",
     algorithmNote: (value) => `O otimizador verificou ${value} combinações de lojas. A versão real se conectará à Best Buy, eBay e mais por APIs oficiais ou autorizadas, mostrando o horário de atualização dos preços.`,
   },
   "ja": {
@@ -207,6 +213,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `予算内、あと ${value}`,
     overBudget: (value) => `予算を ${value} 超過`,
     freeShipping: "無料（送料無料条件を達成）",
+    chinaNote: "中国の店舗（京东/天猫/拼多多）は人民元のデモ価格を ¥7.2 ≈ $1 で換算。中国国内送料のみで、国際送料と関税は含まれません。",
     algorithmNote: (value) => `アルゴリズムは ${value} 通りの店舗組み合わせを調べました。実際のバージョンでは公式・認可APIで Best Buy、eBay などと連携し、価格の更新時刻を表示します。`,
   },
   "ko": {
@@ -235,6 +242,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `예산 이내, ${value} 남음`,
     overBudget: (value) => `예산 ${value} 초과`,
     freeShipping: "무료 (무료배송 기준 달성)",
+    chinaNote: "중국 매장(京东/天猫/拼多多)은 위안화 데모 가격을 ¥7.2 ≈ $1로 환산했습니다. 중국 내 배송비 기준이며 국제 배송비와 관세는 포함되지 않았습니다.",
     algorithmNote: (value) => `알고리즘이 ${value}가지 매장 조합을 검사했습니다. 실제 버전에서는 공식·인가 API로 Best Buy, eBay 등과 연동하고 가격 업데이트 시간을 표시합니다.`,
   },
   "fr": {
@@ -263,6 +271,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `Dans le budget, il reste ${value}`,
     overBudget: (value) => `${value} au-dessus du budget`,
     freeShipping: "Gratuite (seuil atteint)",
+    chinaNote: "Les boutiques chinoises (JD.com / Tmall / Pinduoduo) affichent des prix démo en CNY convertis à ¥7.2 ≈ $1, livraison en Chine uniquement ; livraison internationale et droits de douane non inclus.",
     algorithmNote: (value) => `L'optimiseur a examiné ${value} combinaisons de magasins. La vraie version se connectera à Best Buy, eBay et d'autres via des API officielles ou autorisées, avec l'heure de mise à jour des prix.`,
   },
   "de": {
@@ -291,6 +300,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `Im Budget, noch ${value} übrig`,
     overBudget: (value) => `${value} über dem Budget`,
     freeShipping: "Kostenlos (Grenze erreicht)",
+    chinaNote: "Chinesische Shops (JD.com / Tmall / Pinduoduo) zeigen Demo-Preise in CNY, umgerechnet mit ¥7.2 ≈ $1, Versand nur innerhalb Chinas; internationaler Versand und Einfuhrsteuern nicht enthalten.",
     algorithmNote: (value) => `Der Optimierer hat ${value} Geschäftskombinationen geprüft. Die echte Version verbindet sich über offizielle oder autorisierte APIs mit Best Buy, eBay und mehr und zeigt Preis-Aktualisierungszeiten.`,
   },
   "ar": {
@@ -319,6 +329,7 @@ export const translations: Record<Lang, {
     withinBudget: (value) => `ضمن الميزانية، تبقى ${value}`,
     overBudget: (value) => `تجاوز الميزانية بمقدار ${value}`,
     freeShipping: "مجاني (تم بلوغ الحد)",
+    chinaNote: "تعرض المتاجر الصينية (JD.com / Tmall / Pinduoduo) أسعارًا تجريبية باليوان محولة بسعر ¥7.2 ≈ $1، مع شحن داخل الصين فقط؛ الشحن الدولي وضرائب الاستيراد غير مشمولة.",
     algorithmNote: (value) => `فحصت الخوارزمية ${value} تركيبة متاجر. سيتصل الإصدار الحقيقي بـ Best Buy و eBay وغيرهما عبر واجهات API رسمية أو مصرح بها، مع عرض وقت تحديث الأسعار.`,
   },
 };

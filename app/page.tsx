@@ -3,11 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { products, stores } from "@/lib/catalog";
 import { optimizeBasket } from "@/lib/optimizer";
-import type { CartItem } from "@/lib/types";
+import { toUSD, type CartItem } from "@/lib/types";
 import { languages, productText, translations, type Lang } from "@/lib/i18n";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 const storeName = (id: string) => stores.find((s) => s.id === id)?.name ?? id;
+const storeCurrency = (id: string) => stores.find((s) => s.id === id)?.currency ?? "USD";
+const offerUSD = (offer: { storeId: string; price: number }) => toUSD(offer.price, storeCurrency(offer.storeId));
+const offerLabel = (offer: { storeId: string; price: number }) =>
+  storeCurrency(offer.storeId) === "CNY"
+    ? `¥${offer.price.toLocaleString()} ≈ ${money(offerUSD(offer))}`
+    : money(offer.price);
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -104,7 +110,7 @@ export default function Home() {
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {visible.map((product) => {
-              const best = Math.min(...product.offers.map((o) => o.price));
+              const best = Math.min(...product.offers.map((o) => offerUSD(o)));
               const qty = inCart(product.id);
               const text = productText[product.id]?.[lang];
               return (
@@ -116,11 +122,11 @@ export default function Home() {
                   <h3 className="mt-3 font-semibold">{text?.name ?? product.name}</h3>
                   <p className="mt-1 text-sm text-slate-500">{text?.description ?? product.description}</p>
                   <ul className="mt-4 space-y-1.5 text-sm">
-                    {[...product.offers].sort((a, b) => a.price - b.price).map((offer) => (
+                    {[...product.offers].sort((a, b) => offerUSD(a) - offerUSD(b)).map((offer) => (
                       <li key={offer.storeId} className="flex justify-between">
                         <span className="text-slate-600">{storeName(offer.storeId)}</span>
-                        <span className={offer.price === best ? "font-bold text-emerald-600" : ""}>
-                          {money(offer.price)}{offer.price === best ? ` · ${t.lowestPrice}` : ""}
+                        <span className={offerUSD(offer) === best ? "font-bold text-emerald-600" : ""}>
+                          {offerLabel(offer)}{offerUSD(offer) === best ? ` · ${t.lowestPrice}` : ""}
                         </span>
                       </li>
                     ))}
@@ -188,7 +194,8 @@ export default function Home() {
                     <ul className="mt-2 space-y-1 text-sm text-slate-600">
                       {plan.items.map((item) => (
                         <li key={item.productId} className="flex justify-between gap-3">
-                          <span>{productText[item.productId]?.[lang].name ?? item.productName} × {item.quantity}</span><span>{money(item.lineTotal)}</span>
+                          <span>{productText[item.productId]?.[lang].name ?? item.productName} × {item.quantity}</span>
+                          <span>{plan.currency === "CNY" ? `¥${(item.originalUnitPrice * item.quantity).toLocaleString()} ≈ ` : ""}{money(item.lineTotal)}</span>
                         </li>
                       ))}
                     </ul>
@@ -199,7 +206,7 @@ export default function Home() {
                 ))}
               </div>
               <p className="mt-4 text-xs leading-5 text-slate-400">
-                {t.algorithmNote(result.combinationsChecked)}
+                {t.algorithmNote(result.combinationsChecked)} {t.chinaNote}
               </p>
             </>
           )}

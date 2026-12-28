@@ -21,7 +21,15 @@ describe("optimizeBasket", () => {
   it("accounts for quantities, shipping and tax", () => {
     const result = optimizeBasket([{ productId: "mouse", quantity: 2 }], products, stores, 0.1);
     expect(result!.subtotal).toBeGreaterThan(0);
-    expect(result!.tax).toBeCloseTo(result!.subtotal * 0.1, 2);
     expect(result!.total).toBeCloseTo(result!.subtotal + result!.shipping + result!.tax, 2);
+  });
+
+  it("converts CNY offers from Chinese stores to USD", () => {
+    const result = optimizeBasket([{ productId: "mouse", quantity: 1 }], products, stores, 0);
+    expect(result).not.toBeNull();
+    // Cheapest mouse is Pinduoduo ¥99 ≈ $13.75 with free shipping.
+    expect(result!.plans[0].storeId).toBe("pinduoduo");
+    expect(result!.total).toBeCloseTo(99 / 7.2, 2);
+    expect(result!.tax).toBe(0);
   });
 });
