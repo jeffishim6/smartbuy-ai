@@ -5,6 +5,7 @@ import { products, stores } from "@/lib/catalog";
 import { optimizeBasket } from "@/lib/optimizer";
 import { toUSD, type CartItem } from "@/lib/types";
 import { languages, productText, translations, type Lang } from "@/lib/i18n";
+import { decodeSharedList, encodeSharedList } from "@/lib/share";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 const storeName = (id: string) => stores.find((s) => s.id === id)?.name ?? id;
@@ -25,6 +26,7 @@ export default function Home() {
   const [budget, setBudget] = useState(900);
   const [taxRate, setTaxRate] = useState(8.75);
   const [lang, setLang] = useState<Lang>("zh");
+  const [copied, setCopied] = useState(false);
   const t = translations[lang];
 
   useEffect(() => {
@@ -39,9 +41,17 @@ export default function Home() {
       ) as Lang;
       setLang(languages.some((l) => l.code === browserLang) ? browserLang : "en");
     }
-    const saved = localStorage.getItem("smartbuy-cart");
-    if (saved) {
-      try { setCart(JSON.parse(saved)); } catch { /* keep default cart */ }
+    const sharedParam = new URLSearchParams(window.location.search).get("list");
+    const shared = sharedParam ? decodeSharedList(sharedParam) : null;
+    if (shared) {
+      setCart(shared.cart.filter((i) => products.some((p) => p.id === i.productId)));
+      setBudget(shared.budget);
+      setTaxRate(shared.taxRate);
+    } else {
+      const saved = localStorage.getItem("smartbuy-cart");
+      if (saved) {
+        try { setCart(JSON.parse(saved)); } catch { /* keep default cart */ }
+      }
     }
   }, []);
 
@@ -150,7 +160,24 @@ export default function Home() {
         </div>
 
         <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
-          <h2 className="text-2xl font-bold">{t.bestCombo}</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-bold">{t.bestCombo}</h2>
+            <button
+              onClick={async () => {
+                const url = `${window.location.origin}${window.location.pathname}?list=${encodeSharedList({ cart, budget, taxRate })}`;
+                if (navigator.share) {
+                  try { await navigator.share({ title: "SmartBuy AI", url }); return; } catch { /* fall through to copy */ }
+                }
+                await navigator.clipboard.writeText(url);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              disabled={cart.length === 0}
+              className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-40"
+            >
+              {copied ? t.linkCopied : t.shareList}
+            </button>
+          </div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
             <label className="block">
               <span className="text-slate-500">{t.budget}</span>
