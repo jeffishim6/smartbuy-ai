@@ -25,22 +25,14 @@ export default function Home() {
   ]);
   const [budget, setBudget] = useState(900);
   const [taxRate, setTaxRate] = useState(8.75);
-  const [lang, setLang] = useState<Lang>("zh");
+  const [lang, setLang] = useState<Lang>("en");
   const [copied, setCopied] = useState(false);
   const t = translations[lang];
 
   useEffect(() => {
     const savedLang = localStorage.getItem("smartbuy-lang") as Lang | null;
     if (savedLang && languages.some((l) => l.code === savedLang)) setLang(savedLang);
-    else {
-      const nav = navigator.language.toLowerCase();
-      const browserLang = (
-        nav.startsWith("zh-tw") || nav.startsWith("zh-hk") || nav.startsWith("zh-mo")
-          ? "zh-TW"
-          : nav.split("-")[0]
-      ) as Lang;
-      setLang(languages.some((l) => l.code === browserLang) ? browserLang : "en");
-    }
+    // First visit defaults to English; users can switch via the language selector.
     const sharedParam = new URLSearchParams(window.location.search).get("list");
     const shared = sharedParam ? decodeSharedList(sharedParam) : null;
     if (shared) {
