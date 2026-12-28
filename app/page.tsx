@@ -34,7 +34,7 @@ function Sparkline({ seed, current }: { seed: string; current: number }) {
     .join(" ");
   const down = points[points.length - 1] <= points[0];
   return (
-    <svg viewBox="0 0 100 30" className="h-8 w-full" preserveAspectRatio="none" aria-hidden>
+    <svg viewBox="0 0 100 30" className="sparkline h-8 w-full" preserveAspectRatio="none" aria-hidden>
       <path d={d} fill="none" stroke={down ? "#059669" : "#dc2626"} strokeWidth="2" />
     </svg>
   );
@@ -117,7 +117,7 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <header className="rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-lg sm:px-10">
+      <header className="header-shimmer anim-fade-up rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-lg sm:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold tracking-widest text-emerald-300">SMARTBUY AI · MVP 0.1</p>
           <label className="flex items-center gap-2 rounded-full border border-slate-600 bg-slate-900 py-1.5 pl-4 pr-2 text-sm font-semibold text-white hover:bg-slate-800">
@@ -157,7 +157,7 @@ export default function Home() {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
               onClick={() => setCategory(null)}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${category === null ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-300"}`}
+              className={`chip rounded-full px-3.5 py-1.5 text-sm font-semibold ${category === null ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-300"}`}
             >
               {t.allCategories}
             </button>
@@ -165,7 +165,7 @@ export default function Home() {
               <button
                 key={c}
                 onClick={() => setCategory(category === c ? null : c)}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${category === c ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-300"}`}
+                className={`chip rounded-full px-3.5 py-1.5 text-sm font-semibold ${category === c ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-300"}`}
               >
                 {productText[products.find((p) => p.category === c)!.id]?.[lang].category ?? c}
               </button>
@@ -183,14 +183,14 @@ export default function Home() {
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {visible.map((product) => {
+            {visible.map((product, idx) => {
               const best = Math.min(...product.offers.map((o) => offerUSD(o)));
               const qty = inCart(product.id);
               const text = productText[product.id]?.[lang];
               return (
-                <article key={product.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article key={product.id} style={{ animationDelay: `${idx * 70}ms` }} className="product-card card-enter rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="text-4xl" aria-hidden>{product.emoji}</div>
+                    <div className="product-emoji text-4xl" aria-hidden>{product.emoji}</div>
                     <div className="flex gap-1.5">
                       {discountOf(product) >= 0.05 && (
                         <span className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white">
@@ -217,13 +217,13 @@ export default function Home() {
                     ))}
                   </ul>
                   {qty === 0 ? (
-                    <button onClick={() => setQty(product.id, 1)} className="mt-5 w-full rounded-xl bg-emerald-600 py-2.5 font-semibold text-white hover:bg-emerald-700">
+                    <button onClick={() => setQty(product.id, 1)} className="btn-press mt-5 w-full rounded-xl bg-emerald-600 py-2.5 font-semibold text-white hover:bg-emerald-700">
                       {t.addToList}
                     </button>
                   ) : (
-                    <div className="mt-5 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2">
+                    <div className="anim-pop mt-5 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2">
                       <button aria-label={t.decrease} onClick={() => setQty(product.id, qty - 1)} className="h-9 w-9 rounded-lg bg-white text-lg font-bold shadow-sm">−</button>
-                      <span className="font-semibold">{t.selected(qty)}</span>
+                      <span key={qty} className="qty-pop font-semibold">{t.selected(qty)}</span>
                       <button aria-label={t.increase} onClick={() => setQty(product.id, qty + 1)} className="h-9 w-9 rounded-lg bg-white text-lg font-bold shadow-sm">+</button>
                     </div>
                   )}
@@ -234,7 +234,7 @@ export default function Home() {
           {visible.length === 0 && <p className="mt-6 rounded-2xl bg-white p-6 text-slate-500">{t.noResults}</p>}
         </div>
 
-        <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
+        <aside className="anim-fade-up h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-2xl font-bold">{t.bestCombo}</h2>
             <button
@@ -270,7 +270,7 @@ export default function Home() {
             <p className="mt-6 text-slate-500">{t.emptyCart}</p>
           ) : (
             <>
-              <div className="mt-6 rounded-2xl bg-emerald-50 p-4">
+              <div key={result.total} className="total-glow mt-6 rounded-2xl bg-emerald-50 p-4">
                 <p className="text-sm text-emerald-700">{t.lowestTotal}</p>
                 <p className="mt-1 text-4xl font-bold text-emerald-800">{money(result.total)}</p>
                 <p className="mt-2 text-sm text-emerald-700">
@@ -289,7 +289,7 @@ export default function Home() {
 
               <div className="mt-5 space-y-4">
                 {result.plans.map((plan) => (
-                  <section key={plan.storeId} className="rounded-2xl border border-slate-200 p-4">
+                  <section key={plan.storeId} className="anim-pop rounded-2xl border border-slate-200 p-4">
                     <div className="flex justify-between font-semibold">
                       <span>{plan.storeName}</span><span>{money(plan.total)}</span>
                     </div>
