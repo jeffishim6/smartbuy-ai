@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { products, stores } from "@/lib/catalog";
 import { optimizeBasket } from "@/lib/optimizer";
 import { toUSD, type CartItem } from "@/lib/types";
@@ -40,6 +40,30 @@ function Sparkline({ seed, current }: { seed: string; current: number }) {
   );
 }
 
+
+/** Animated count-up number (savings-first, Price.com style). */
+function CountUp({ value }: { value: number }) {
+  const [display, setDisplay] = useState(value);
+  const prev = useRef(value);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = value;
+    if (from === value) return;
+    const start = performance.now();
+    const dur = 600;
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(from + (value - from) * eased);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{money(display)}</>;
+}
+
 export default function Home() {
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([
@@ -53,6 +77,7 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
   const [category, setCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<"featured" | "price" | "discount">("featured");
+  const [tickerIdx, setTickerIdx] = useState(0);
   const t = translations[lang];
 
   useEffect(() => {
@@ -76,6 +101,21 @@ export default function Home() {
   useEffect(() => {
     localStorage.setItem("smartbuy-cart", JSON.stringify(cart));
   }, [cart]);
+
+  useEffect(() => {
+    const id = setInterval(() => setTickerIdx((i) => i + 1), 3200);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const els = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("revealed")),
+      { threshold: 0.12 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [lang, category, query, sort]);
 
   useEffect(() => {
     localStorage.setItem("smartbuy-lang", lang);
@@ -137,9 +177,39 @@ export default function Home() {
         </div>
         <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{t.headline}</h1>
         <p className="mt-3 max-w-2xl text-slate-300">{t.subheadline}</p>
-        <p className="mt-5 inline-block rounded-full bg-amber-400/15 px-3 py-1 text-sm text-amber-200">
-          {t.demoBadge}
-        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <p className="inline-block rounded-full bg-amber-400/15 px-3 py-1 text-sm text-amber-200">
+            {t.demoBadge}
+          </p>
+          {result && result.savingsVsSingleStore > 0 && (
+            <p className="savings-badge inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1 text-sm font-bold text-white">
+              <span className="tag-icon" aria-hidden>🏷️</span>
+              {t.comboSaves(money(result.savingsVsSingleStore))}
+            </p>
+          )}
+        </div>
+        {(() => {
+          const deals = [...products]
+            .map((p) => ({ p, d: discountOf(p) }))
+            .filter((x) => x.d >= 0.05)
+            .sort((a, b) => b.d - a.d);
+          if (!deals.length) return null;
+          const cur = deals[tickerIdx % deals.length];
+          return (
+            <p key={tickerIdx} className="deal-ticker mt-4 text-sm font-semibold text-emerald-300">
+              🔥 {productText[cur.p.id]?.[lang].name ?? cur.p.name} · -{Math.round(cur.d * 100)}% · {money(Math.min(...cur.p.offers.map(offerUSD)))}
+            </p>
+          );
+        })()}
+        <div className="store-marquee mt-6" aria-hidden>
+          <div className="store-marquee-track">
+            {[...stores, ...stores].map((st, i) => (
+              <span key={`${st.id}-${i}`} className="store-pill whitespace-nowrap rounded-full border border-slate-600 bg-slate-800/80 px-4 py-1.5 text-sm font-semibold text-slate-200">
+                {st.name}
+              </span>
+            ))}
+          </div>
+        </div>
       </header>
 
       <section className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -272,7 +342,7 @@ export default function Home() {
             <>
               <div key={result.total} className="total-glow mt-6 rounded-2xl bg-emerald-50 p-4">
                 <p className="text-sm text-emerald-700">{t.lowestTotal}</p>
-                <p className="mt-1 text-4xl font-bold text-emerald-800">{money(result.total)}</p>
+                <p className="mt-1 text-4xl font-bold text-emerald-800"><CountUp value={result.total} /></p>
                 <p className="mt-2 text-sm text-emerald-700">
                   {t.items} {money(result.subtotal)} · {t.shipping} {money(result.shipping)} · {t.tax} {money(result.tax)}
                 </p>
@@ -315,7 +385,7 @@ export default function Home() {
         </aside>
       </section>
 
-      <footer className="py-10 text-center text-sm text-slate-400">
+      <footer className="reveal py-10 text-center text-sm text-slate-400">
         SmartBuy AI · Save more with AI · Demo MVP
         <span className="mt-2 block text-xs">
           As an Amazon Associate I earn from qualifying purchases.
