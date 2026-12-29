@@ -224,6 +224,23 @@ export default function Home() {
             />
           </div>
 
+
+          <div className="reveal mt-6 rounded-3xl border border-emerald-200 bg-emerald-50/60 p-5">
+            <h3 className="font-bold">{t.templatesTitle}</h3>
+            <p className="mt-1 text-sm text-slate-500">{t.templateHint}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[
+                { label: t.templateDorm, items: [["backpack",1],["headphones",1],["mouse",1],["calculator",1]] as [string,number][], budget: 300 },
+                { label: t.templateStudy, items: [["calculator",1],["backpack",1],["keyboard",1],["mouse",1]] as [string,number][], budget: 250 },
+                { label: t.templateTech, items: [["laptop",1],["monitor",1],["keyboard",1],["mouse",1],["ssd",1],["headphones",1]] as [string,number][], budget: 1500 },
+              ].map((tpl) => (
+                <button key={tpl.label} onClick={() => { setCart(tpl.items.map(([productId, quantity]) => ({ productId, quantity }))); setBudget(tpl.budget); }}
+                  className="btn-press rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                  {tpl.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
               onClick={() => setCategory(null)}
